@@ -4,6 +4,7 @@ import { PrismaModule } from './prisma/prisma.module.js';
 import { ConfigModule } from '@nestjs/config';
 import { CategoriasModule } from './categorias/categorias.module.js';
 import { EquiposModule } from './equipos/equipos.module.js';
+import { MantenimientosModule } from './mantenimientos/mantenimientos.module.js';
 
 @Module({
   imports: [
@@ -11,6 +12,7 @@ import { EquiposModule } from './equipos/equipos.module.js';
     PrismaModule,
     CategoriasModule,
     EquiposModule,
+    MantenimientosModule,
   ],
   controllers: [HealthController],
   providers: [],

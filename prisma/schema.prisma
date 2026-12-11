@@ -35,8 +35,44 @@ model Equipo {
   estado       EstadoEquipo @default(OPERATIVO)
   categoriaId   Int
   categoria    Categoria @relation(fields: [categoriaId], references: [id])
+  mantenimientos Mantenimiento[]
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
   @@index([categoriaId])
+}
+
+// Usar valores cerrados evita variantes de texto para el mismo tipo.
+enum TipoMantenimiento {
+  PREVENTIVO
+  CORRECTIVO
+}
+
+// Separar abierto y cerrado permite comprobar las transiciones del negocio.
+enum EstadoMantenimiento {
+  ABIERTO
+  CERRADO
+}
+
+// Cada registro conserva un evento del historial, en lugar de sobrescribir el anterior.
+model Mantenimiento {
+  id            Int                 @id @default(autoincrement())
+  equipoId      Int
+  equipo        Equipo              @relation(fields: [equipoId], references: [id])
+  tipo          TipoMantenimiento
+  descripcion   String
+  estado        EstadoMantenimiento @default(ABIERTO)
+  // Decimal almacena importes con dos decimales en PostgreSQL.
+  costo         Decimal?            @db.Decimal(10, 2)
+  observaciones String?
+  fechaInicio   DateTime            @default(now())
+  // Mientras está abierto todavía no hay fecha de cierre.
+  fechaCierre   DateTime?
+  createdAt     DateTime            @default(now())
+  updatedAt     DateTime            @updatedAt
+
+  // El indice ayuda a consultar el historial de un equipo.
+  @@index([equipoId])
+  // Permite localizar mantenimientos segun su estado.
+  @@index([estado])
 }
